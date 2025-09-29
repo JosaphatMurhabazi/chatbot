@@ -1,6 +1,7 @@
 // Implementation detail
 const conversations = new Map<string, string>();
 
+// Public interface
 export const conversationRepository = {
    getLastResponseId(conversationId: string) {
       return conversations.get(conversationId);
