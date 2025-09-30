@@ -1,16 +1,10 @@
-import {
-   type KeyboardEvent,
-   type ClipboardEvent,
-   useEffect,
-   useRef,
-   useState,
-} from 'react';
+import { type KeyboardEvent, useRef, useState } from 'react';
 import axios from 'axios';
 import { useForm } from 'react-hook-form';
-import ReactMarkdown from 'react-markdown';
 import { Button } from '@/components/ui/button.tsx';
 import { FaArrowUp } from 'react-icons/fa';
 import TypingIndicator from '@/components/chat/TypingIndicator.tsx';
+import ChatMessages, { type Message } from '@/components/chat/ChatMessages.tsx';
 
 type FormData = {
    prompt: string;
@@ -19,25 +13,13 @@ type ChatResponse = {
    message: string;
 };
 
-type Message = {
-   content: string;
-   role: 'user' | 'bot';
-};
-
 const ChatBot = () => {
    const [messages, setMessages] = useState<Message[]>([]);
    const [isBotTyping, setBotTyping] = useState<boolean>(false);
    const [error, setError] = useState('');
-   const lastMessageRef = useRef<HTMLDivElement | null>(null);
    const conversationId = useRef(crypto.randomUUID());
 
    const { register, handleSubmit, reset, formState } = useForm<FormData>();
-
-   useEffect(() => {
-      lastMessageRef.current?.scrollIntoView({
-         behavior: 'smooth',
-      });
-   }, [messages]);
 
    const onSubmit = async ({ prompt }: FormData) => {
       try {
@@ -70,31 +52,10 @@ const ChatBot = () => {
       }
    };
 
-   const onCopyMessage = (e: ClipboardEvent) => {
-      const selection = window.getSelection()?.toString().trim();
-      if (selection) {
-         e.preventDefault();
-         e.clipboardData.setData('text/plain', selection);
-      }
-   };
-
    return (
       <div className="flex flex-col h-full">
          <div className="flex flex-col flex-1 gap-3 mb-10 overflow-y-auto">
-            {messages.map((message, index) => (
-               <div
-                  key={index}
-                  onCopy={onCopyMessage}
-                  ref={index === messages.length - 1 ? lastMessageRef : null}
-                  className={`px-3 py-1 rounded-xl ${
-                     message.role === 'user'
-                        ? 'bg-blue-600 text-white self-end'
-                        : 'bg-gray-100 text-black self-start'
-                  }`}
-               >
-                  <ReactMarkdown>{message.content}</ReactMarkdown>
-               </div>
-            ))}
+            <ChatMessages messages={messages} />
             {isBotTyping && <TypingIndicator />}
             {error && <p className="text-red-500">{error}</p>}
          </div>
