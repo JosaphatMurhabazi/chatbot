@@ -9,7 +9,12 @@ export const reviewService = {
    },
 
    async summarizeReviews(productId: number): Promise<string> {
-      // Get the last 10 reviews
+      const existingSummary =
+         await reviewRepository.getReviewSummary(productId);
+      if (existingSummary && existingSummary.expiresAt > new Date()) {
+         return existingSummary.content;
+      }
+
       const reviews = await reviewRepository.getReviews(productId, 10);
       const joinedReviews = reviews
          .map((review) => review.content)
