@@ -1,5 +1,5 @@
-import dayjs = require('dayjs');
-import { PrismaClient, type Review, type Summary } from '../generated/prisma';
+import dayjs from 'dayjs';
+import { PrismaClient, type Review } from '../generated/prisma';
 
 const prisma = new PrismaClient();
 
@@ -28,9 +28,13 @@ export const reviewRepository = {
       });
    },
 
-   getReviewSummary(productId: number) {
-      return prisma.summary.findUnique({
-         where: { productId },
+   async getReviewSummary(productId: number): Promise<string | null> {
+      const summary = await prisma.summary.findFirst({
+         where: {
+            AND: [{ productId }, { expiresAt: { gt: new Date() } }],
+         },
       });
+
+      return summary ? summary.content : null;
    },
 };
