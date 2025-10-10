@@ -4,6 +4,6 @@ const prisma = new PrismaClient();
 
 export const productRepository = {
    getProduct(productId: number) {
-      return prisma.product.findUnique({ where: { id: productId } });
+      return prisma.product.findFirst({ where: { id: productId } });
    },
 };
