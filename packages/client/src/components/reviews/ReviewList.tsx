@@ -1,7 +1,9 @@
 import axios from 'axios';
 import Skeleton from 'react-loading-skeleton';
+import { HiSparkles } from 'react-icons/hi2';
 import StarRating from '@/components/reviews/StarRating.tsx';
 import { useQuery } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button.tsx';
 
 type Props = {
    productId: number;
@@ -40,14 +42,16 @@ const ReviewList = ({ productId }: Props) => {
 
    if (isLoading) {
       return (
-         <div className="flex flex-col gap-5">
-            {[1, 2, 3].map((i) => (
-               <div key={i}>
-                  <Skeleton width={150} />
-                  <Skeleton width={100} />
-                  <Skeleton count={2} />
-               </div>
-            ))}
+         <div>
+            <div className="flex flex-col gap-5">
+               {[1, 2, 3].map((i) => (
+                  <div key={i}>
+                     <Skeleton width={150} />
+                     <Skeleton width={100} />
+                     <Skeleton count={2} />
+                  </div>
+               ))}
+            </div>
          </div>
       );
    }
@@ -57,18 +61,32 @@ const ReviewList = ({ productId }: Props) => {
          <p className="text-red-500">Could not fetch reviews. Try again!</p>
       );
    }
+   if (!reviewData?.reviews.length) {
+      return null;
+   }
 
    return (
-      <div className="flex flex-col gap-5">
-         {reviewData?.reviews.map((review) => (
-            <div key={review.id}>
-               <div className="font-semibold">{review.author}</div>
-               <div>
-                  <StarRating value={review.rating} />
+      <div>
+         <div className="mb-5">
+            {reviewData?.summary ? (
+               <p>{reviewData.summary}</p>
+            ) : (
+               <Button>
+                  <HiSparkles /> Summarize
+               </Button>
+            )}
+         </div>
+         <div className="flex flex-col gap-5">
+            {reviewData?.reviews.map((review) => (
+               <div key={review.id}>
+                  <div className="font-semibold">{review.author}</div>
+                  <div>
+                     <StarRating value={review.rating} />
+                  </div>
+                  <p className="py-2">{review.content}</p>
                </div>
-               <p className="py-2">{review.content}</p>
-            </div>
-         ))}
+            ))}
+         </div>
       </div>
    );
 };
