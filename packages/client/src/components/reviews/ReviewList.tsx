@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
 import axios from 'axios';
 import Skeleton from 'react-loading-skeleton';
 import StarRating from '@/components/reviews/StarRating.tsx';
+import { useQuery } from '@tanstack/react-query';
 
 type Props = {
    productId: number;
@@ -22,30 +22,21 @@ type GetReviewsResponse = {
 };
 
 const ReviewList = ({ productId }: Props) => {
-   const [reviewData, setReviewData] = useState<GetReviewsResponse>();
-   const [isLoading, setIsLoading] = useState(false);
-   const [error, setError] = useState('');
+   const {
+      data: reviewData,
+      isLoading,
+      error,
+   } = useQuery<GetReviewsResponse>({
+      queryKey: ['reviews', productId],
+      queryFn: () => fetchReviews(),
+   });
 
    const fetchReviews = async () => {
-      try {
-         setIsLoading(true);
-         const { data } = await axios.get<GetReviewsResponse>(
-            `/api/products/${productId}/reviews`,
-            {}
-         );
-         setReviewData(data);
-         setIsLoading(false);
-      } catch (error) {
-         console.error(error);
-         setError('Failed to get reviews.Try again later.');
-      } finally {
-         setIsLoading(false);
-      }
+      const { data } = await axios.get<GetReviewsResponse>(
+         `/api/products/${productId}/reviews`
+      );
+      return data;
    };
-
-   useEffect(() => {
-      fetchReviews();
-   }, []);
 
    if (isLoading) {
       return (
@@ -62,7 +53,9 @@ const ReviewList = ({ productId }: Props) => {
    }
 
    if (error) {
-      return <p className="text-red-500">{error}</p>;
+      return (
+         <p className="text-red-500">Could not fetch reviews. Try again!</p>
+      );
    }
 
    return (
