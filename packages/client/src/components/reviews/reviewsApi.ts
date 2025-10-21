@@ -19,16 +19,16 @@ export type SummarizeResponse = {
 };
 
 export const reviewsApi = {
-   fetchReviews(productId: number) {
-      return axios
-         .get<GetReviewsResponse>(`/api/products/${productId}/reviews`)
-         .then((res) => res.data);
+   async fetchReviews(productId: number) {
+      const res = await axios.get<GetReviewsResponse>(
+         `/api/products/${productId}/reviews`
+      );
+      return res.data;
    },
-   summarizeReviews(productId: number) {
-      return axios
-         .post<SummarizeResponse>(
-            `/api/products/${productId}/reviews/summarize`
-         )
-         .then((res) => res.data);
+   async summarizeReviews(productId: number) {
+      const res = await axios.post<SummarizeResponse>(
+         `/api/products/${productId}/reviews/summarize`
+      );
+      return res.data;
    },
 };
